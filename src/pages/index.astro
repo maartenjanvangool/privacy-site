@@ -1,0 +1,45 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getMenu } from '../lib/menu';
+
+const home = await getEntry('pages', 'home');
+if (!home) {
+  return new Response('home.md not found', { status: 500 });
+}
+const { Content } = await render(home);
+const groups = await getMenu();
+---
+
+<BaseLayout>
+  <article>
+    <h1>{home.data.title}</h1>
+    <div class="post-content">
+      <Content />
+    </div>
+  </article>
+
+  <h2 class="menu-group-heading">Onderwerpen</h2>
+  {
+    groups.map((group) => (
+      <>
+        <h3>{group.title}</h3>
+        <ul class="topic-list">
+          {group.topics.map((topic) => (
+            <li>
+              <a href={topic.url}>
+                <strong>{topic.data.title}</strong>
+              </a>
+              {topic.data.difficulty && (
+                <span class="badge-difficulty">{topic.data.difficulty}</span>
+              )}
+              {topic.data.description && (
+                <p class="topic-description">{topic.data.description}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </>
+    ))
+  }
+</BaseLayout>

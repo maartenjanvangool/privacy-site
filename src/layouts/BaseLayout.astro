@@ -1,0 +1,122 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+import { getMenu } from '../lib/menu';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const groups = await getMenu();
+
+// Slug of the page being rendered: '/' is the landing page, '/linux.html' is
+// 'linux'. Used to mark the current entry in the menu.
+const current =
+  Astro.url.pathname === '/'
+    ? 'home'
+    : (Astro.url.pathname.match(/^\/([^/]+?)(?:\.html)?\/?$/)?.[1] ?? '');
+
+const pageTitle = Astro.props.title
+  ? `${Astro.props.title} · ${site.title}`
+  : site.title;
+const description = Astro.props.description ?? site.description;
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <!-- Set stored theme before first paint to avoid a flash of the wrong theme. -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.dataset.theme = stored;
+        }
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  </head>
+  <body>
+    <header class="site-header">
+      <span class="site-brand">
+        <span class="site-title"><a href="/">{site.title}</a></span>
+        <span class="site-tagline">{site.tagline}</span>
+      </span>
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        {site.nav.map((item) => <a href={item.url}>{item.name}</a>)}
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          title="Kleurthema wisselen (auto / light / dark)"
+        >auto</button
+        >
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="site-menu">
+        {
+          groups.map((group) => (
+            <nav aria-label={group.title}>
+              <h2 class="menu-group-title">{group.title}</h2>
+              <ul>
+                {group.topics.map((topic) => (
+                  <li>
+                    <a href={topic.url} aria-current={topic.slug === current ? 'page' : undefined}>
+                      {topic.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+        <div class="site-meta">
+          <ul class="social">
+            {
+              site.social.map((item) => (
+                <li>
+                  <a href={item.url}>{item.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="copyright">{site.footer.text}</p>
+        </div>
+      </aside>
+
+      <main>
+        <slot />
+      </main>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const button = document.getElementById('theme-toggle');
+        if (!button) return;
+        const order = ['auto', 'light', 'dark'];
+        const current = () => root.dataset.theme || 'auto';
+        const label = () => (button.textContent = current());
+        label();
+        button.addEventListener('click', () => {
+          const next = order[(order.indexOf(current()) + 1) % order.length];
+          if (next === 'auto') {
+            delete root.dataset.theme;
+            localStorage.removeItem('theme');
+          } else {
+            root.dataset.theme = next;
+            localStorage.setItem('theme', next);
+          }
+          label();
+        });
+      })();
+    </script>
+  </body>
+</html>

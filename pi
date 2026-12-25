@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# managed by bootstrap-agent.sh -- the copy that lands in your project folder is
+# rewritten on every run. Edit the template under pi-bootstrap/ and re-run.
+#
+# POINTER, not an implementation. The launcher logic (kit discovery, sandbox name,
+# subcommands, cold start) lives in the athens repo:
+#
+#   <athens>/pi-config/pi-launch.sh
+#
+# This file gets committed, so it deliberately contains NO absolute path. The
+# implementation is resolved in this order:
+#   1. $PI_LAUNCH_IMPL                                  (explicit override)
+#   2. $ATHENS_REPO_DIR/pi-config/pi-launch.sh          (environment)
+#   3. .agent/bootstrap.local in this project           (rendered, git-ignored)
+#   4. ./pi-config/pi-launch.sh                         (this project IS athens)
+#
+# Subcommands (implemented by the delegate):
+#   ./pi [prompt...]             normal session
+#   ./pi exec                    plain bash in the running sandbox
+#   ./pi cache                   read-only: the kit build cache, sbx disk usage, and
+#                                what the running sandbox's workload was really built
+#                                from (its build marker)
+#   ./pi update                  re-ship pi-config into the running sandbox
+#   ./pi upgrade [--pull P] [--rebuild]
+#                                drop the sandbox so the next run rebuilds it; the
+#                                create that follows gets --pull always (P: always|
+#                                missing|never) because sbx resolves a v3 kit
+#                                composition at `missing` by default and would reuse
+#                                the cached pi-image base; --rebuild additionally drops
+#                                the kit builder and any reachable sbx-kit-src tag and
+#                                ALWAYS stamps the workload recipe (one comment line in
+#                                .agent/pi-workload/pi.dockerfile) -- sbx keys the
+#                                composed image by a hash of the kit SOURCE, so without
+#                                a source change nothing rebuilds at all
+set -e
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Guard against running the template in place instead of a project copy.
+if [ "$(basename "$HERE")" = "pi-bootstrap" ]; then
+  echo "pi: this is the template inside pi-bootstrap/, not a project copy." >&2
+  echo "    cd into your project and run pi-bootstrap/bootstrap-agent.sh there." >&2
+  exit 1
+fi
+
+IMPL="${PI_LAUNCH_IMPL:-}"
+if [ -z "$IMPL" ] && [ -n "${ATHENS_REPO_DIR:-}" ]; then
+  IMPL="$ATHENS_REPO_DIR/pi-config/pi-launch.sh"
+fi
+if [ -z "$IMPL" ] && [ -f "$HERE/.agent/bootstrap.local" ]; then
+  ATHENS_REPO=""
+  # shellcheck disable=SC1091
+  . "$HERE/.agent/bootstrap.local"
+  [ -n "${ATHENS_REPO:-}" ] && IMPL="$ATHENS_REPO/pi-config/pi-launch.sh"
+fi
+if [ -z "$IMPL" ] && [ -f "$HERE/pi-config/pi-launch.sh" ]; then
+  IMPL="$HERE/pi-config/pi-launch.sh"
+fi
+
+if [ -z "$IMPL" ] || [ ! -r "$IMPL" ]; then
+  printf 'pi: launcher implementation not found: [%s]\n' "$IMPL" >&2
+  printf '    tried $PI_LAUNCH_IMPL, $ATHENS_REPO_DIR, .agent/bootstrap.local, ./pi-config/pi-launch.sh\n' >&2
+  printf '    fix: printf "ATHENS_REPO=/path/to/athens\\n" > "%s/.agent/bootstrap.local"\n' "$HERE" >&2
+  printf '    or : re-run bootstrap-agent.sh --repo /path/to/athens\n' >&2
+  exit 1
+fi
+
+# What the delegate needs about THIS project: where its kits live, and which
+# sandbox it owns. Both stay overridable from the environment.
+export PI_PROJECT_DIR="${PI_PROJECT_DIR:-$HERE}"
+export SBX_NAME="${SBX_NAME:-${ATHENS_SANDBOX_NAME:-shell-privacy}}"
+
+exec "$IMPL" "$@"

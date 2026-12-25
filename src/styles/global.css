@@ -1,0 +1,398 @@
+/*
+ * Theming contract — every color is a CSS custom property with a light and a
+ * dark variant, resolved in three layers:
+ *
+ *   1. :root                       → light defaults
+ *   2. @media prefers-color-scheme → auto (only when not manually overridden)
+ *   3. :root[data-theme="..."]     → manual choice from the toggle
+ *
+ * Never hardcode a color outside these blocks.
+ */
+
+:root {
+  /* palette (light) — Nord snow storm / polar night */
+  --color-bg: #eceff4;
+  --color-surface: #ffffff;
+  --color-text: #2e3440;
+  --color-muted: #6b7386;
+  --color-title: #5e81ac;
+  --color-heading: #5e81ac;
+  --color-link: #3b6ea5;
+  --color-comment: #7bbf56;
+  --color-border: #d8dee9;
+
+  /* typography & spacing */
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas,
+    monospace;
+  --content-width: 46rem;
+}
+
+/* Auto dark mode — applies unless the user manually picked light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #2e3440;
+    --color-surface: #3b4252;
+    --color-text: #eceff4;
+    --color-muted: #a4abbb;
+    --color-title: #88c0d0;
+    --color-heading: #88c0d0;
+    --color-link: #88c0d0;
+    --color-comment: #a3be8c;
+    --color-border: #4c566a;
+  }
+}
+
+/* Manual choices always win over the media query. */
+:root[data-theme='dark'] {
+  --color-bg: #2e3440;
+  --color-surface: #3b4252;
+  --color-text: #eceff4;
+  --color-muted: #a4abbb;
+  --color-title: #88c0d0;
+  --color-heading: #88c0d0;
+  --color-link: #88c0d0;
+  --color-comment: #a3be8c;
+  --color-border: #4c566a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.65;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+header.site-header,
+.layout {
+  max-width: calc(var(--content-width) + 18rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.layout {
+  display: flex;
+  gap: 2.5rem;
+  align-items: flex-start;
+  padding-block-end: 2.5rem;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: var(--content-width);
+}
+
+/* ------------------------------------------------------------------ menu */
+
+aside.site-menu {
+  width: 16rem;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+aside.site-menu nav {
+  margin-bottom: 1rem;
+}
+
+aside.site-menu nav:last-of-type {
+  margin-bottom: 0;
+}
+
+aside.site-menu .menu-group-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+}
+
+aside.site-menu ul {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+aside.site-menu li {
+  padding-block: 0.15rem;
+}
+
+aside.site-menu a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+aside.site-menu a:hover {
+  text-decoration: underline;
+}
+
+/* The page you are on is marked, not just colored. */
+aside.site-menu a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+/* Social links + copyright, under the menu. */
+aside.site-menu .site-meta {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+aside.site-menu .social {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+aside.site-menu .copyright {
+  margin: 0;
+}
+
+/* Stack the menu above the content on narrow screens. */
+@media (max-width: 56rem) {
+  .layout {
+    flex-direction: column;
+  }
+  aside.site-menu {
+    width: auto;
+    align-self: stretch;
+  }
+}
+
+/* ---------------------------------------------------------------- header */
+
+header.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding-block: 1.25rem;
+}
+
+.site-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  margin-right: auto;
+}
+
+.site-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.site-title a {
+  color: var(--color-title);
+  text-decoration: none;
+}
+
+/* Subtitle next to the site title — intentionally plain/muted. */
+.site-tagline {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+nav.site-nav {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+a {
+  color: var(--color-link);
+}
+
+h1, h2, h3, h4 {
+  color: var(--color-heading);
+  line-height: 1.25;
+}
+
+/* Explicit type scale so the page title clearly outranks subtitles. */
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------- difficulty badge */
+
+.badge-difficulty {
+  display: inline-block;
+  background: var(--color-heading);
+  color: var(--color-bg);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  vertical-align: middle;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------- topic list */
+
+/* The landing page overview: one entry per topic, grouped like the menu. */
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topic-list li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topic-list li > a > strong {
+  font-size: 1.1rem;
+}
+
+.topic-list .topic-meta {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.topic-list .topic-description {
+  color: var(--color-muted);
+  margin: 0.25rem 0 0;
+}
+
+.menu-group-heading {
+  margin-block: 2rem 0.25rem;
+}
+
+/* ------------------------------------------------------- prev/next footer */
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.page-nav .next {
+  margin-inline-start: auto;
+}
+
+/* Date line above an article, from git history (src/lib/dates.ts). */
+.page-date {
+  margin: 0 0 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.post-meta {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+blockquote {
+  border-left: 3px solid var(--color-comment);
+  margin-inline: 0;
+  padding-inline: 1rem;
+  color: var(--color-muted);
+}
+
+code, pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+code {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Shiki dual themes (defaultColor: false) — code follows the active theme. */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+  }
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-link);
+}

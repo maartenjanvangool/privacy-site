@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getTopics, type Topic } from '../lib/topics';
+import { getNeighbors } from '../lib/menu';
+import { formatDate } from '../lib/dates';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+  return topics.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props as { topic: Topic };
+const { Content } = await render(topic);
+const { prev, next } = await getNeighbors(topic.slug);
+
+// Only show "last updated" when it is a different day than when it was written.
+const dates: { label: string; date: Date }[] = [];
+if (topic.created) dates.push({ label: 'Geschreven op', date: topic.created });
+if (
+  topic.updated &&
+  (!topic.created || topic.updated.getTime() > topic.created.getTime())
+) {
+  dates.push({ label: 'Laatst bijgewerkt op', date: topic.updated });
+}
+---
+
+<BaseLayout title={topic.data.title} description={topic.data.description}>
+  <article>
+    <header>
+      {dates.length > 0 && (
+        <p class="page-date">
+          {dates.map((entry, i) => (
+            <>
+              {i > 0 && ' · '}
+              <time datetime={entry.date.toISOString()}>
+                {entry.label} {formatDate(entry.date)}
+              </time>
+            </>
+          ))}
+        </p>
+      )}
+      <h1>
+        {topic.data.title}
+        {topic.data.difficulty && (
+          <span class="badge-difficulty">{topic.data.difficulty}</span>
+        )}
+      </h1>
+      {topic.data.description && (
+        <p class="post-meta">{topic.data.description}</p>
+      )}
+    </header>
+    <div class="post-content">
+      <Content />
+    </div>
+
+    <nav class="page-nav" aria-label="Bladeren door onderwerpen">
+      {
+        prev && (
+          <a class="prev" href={prev.url}>
+            ← {prev.data.title}
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="next" href={next.url}>
+            {next.data.title} →
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

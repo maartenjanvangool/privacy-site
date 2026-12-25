@@ -1,0 +1,27 @@
+# Tools for building this site, for https://mise.jdx.dev
+#
+#   mise install       # install what is pinned below
+#   mise run install   # yarn install (first time, and after dependency changes)
+#   mise run dev       # local preview on :4321
+#   mise run check     # astro check (typecheck)
+#   mise run build     # static build into out/ + robots.txt
+#
+# Or drop into a shell with exactly these versions: `mise shell` / `mise exec -- zsh`.
+
+[tools]
+# Astro 5 needs Node 18.17+; 22 is the current LTS line.
+node = "22"
+# Yarn v1 (classic) — matches "packageManager" in package.json.
+yarn = "1.22.22"
+
+[tasks.install]
+run = "yarn install"
+
+[tasks.dev]
+run = "yarn dev"
+
+[tasks.check]
+run = "yarn typecheck"
+
+[tasks.build]
+run = "./release.sh"
