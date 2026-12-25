@@ -13,4 +13,4 @@ Ik heb een slimme stofzuiger die in 2026 niet meer werkt omdat de fabrikant de o
 Tips:
 - Als het niet nodig is het apparaat te verbinden met het internet: DOE HET NIET.
 - Wees extra waakzaam bij camera's en microfoons (ook smart tv's kunnen microfoons bevatten).
-- Er zijn privacyvriendelijke alternatieven, zoals Home Assistant. Maar dit is vooralsnog best veel werk en ingewikkeld...
+- Er zijn privacyvriendelijke alternatieven, zoals [Home Assistant](https://www.home-assistant.io/). Maar dit is wel echt voor de wat handigere hobbyist (al wordt het steeds beter en gebruikersvriendelijker). 
