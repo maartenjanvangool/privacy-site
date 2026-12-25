@@ -1,15 +1,6 @@
 {
-  // Deno is the toolchain: `deno install` resolves the npm dependencies declared
-  // in package.json into node_modules, and `deno task <name>` runs the scripts
-  // declared there.
   "exclude": ["dist", "node_modules"],
-  // Deno Deploy app configuration. Any key below (other than buildTimeout) makes
-  // this file the whole build configuration and the dashboard settings are
-  // ignored, so keep install/build/framework in sync here only.
   "deploy": {
-    // The "astro" preset serves the Astro output directory as static files, so
-    // the site needs no server entrypoint. That preset expects Astro's default
-    // output directory, which is why astro.config.mjs does not override outDir.
     "framework": "astro",
     "install": "deno install",
     "build": "deno task build"
