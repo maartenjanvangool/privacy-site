@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getGitDates } from './dates';
+import { getDates } from './dates';
 
 /** A topic page, with the URL it is built to and its written/updated dates. */
 export type Topic = CollectionEntry<'pages'> & {
@@ -16,15 +16,15 @@ export async function getTopics(): Promise<Topic[]> {
   return entries
     .filter((entry) => entry.id !== 'home')
     .map((entry) => {
-      // Date frontmatter wins; otherwise fall back to the git history of the file.
-      const git = getGitDates(entry.filePath ?? '');
-      const created = entry.data.date ?? git.created;
+      // Date frontmatter wins; otherwise the committed git-history manifest.
+      const dates = getDates(entry.id);
+      const created = entry.data.date ?? dates.created;
       return {
         ...entry,
         slug: entry.id,
         url: `/${entry.id}.html`,
         created,
-        updated: entry.data.updated ?? git.updated ?? created,
+        updated: entry.data.updated ?? dates.updated ?? created,
       };
     })
     .sort((a, b) => a.id.localeCompare(b.id));

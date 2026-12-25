@@ -13,3 +13,5 @@ Voor computer, tablet en telefoon:
   - Optioneel: installeer [Improve Youtube](https://addons.mozilla.org/en-US/firefox/addon/youtube-addon/). Met deze plugin kan je de interface van youtube configureren en bijvoorbeeld shorts uitzetten. Vereist wat tweaken en maakt YouTube trager, maar kan je helpen tegen doomscrollen en slop.
   - Installeer zo min mogelijk plugins verder. Wantrouw plugins tot in het extreme. Plugins kunnen vaak alles zien wat je browst (en ga er vanuit dat dat gebruikt wordt).
 - Installeer geen AI tools in je browser. De AI (en dus het bedrijf erachter) kan niet alleen zien wat je doet, maar kan ook vaak acties uitvoeren in je browser. Dit is supergevaarlijk.
+- Test je browserprivacy [hier](https://coveryourtracks.eff.org). 
+

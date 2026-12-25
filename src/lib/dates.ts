@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import manifest from '../data/dates.json';
 
-/** Dates derived from git history at build time. */
+/** Dates a page was written and last changed. */
 export type Dates = {
   /** Date of the first commit that touched the file. */
   created: Date | null;
@@ -8,39 +8,20 @@ export type Dates = {
   updated: Date | null;
 };
 
-const cache = new Map<string, Dates>();
+type Manifest = Record<string, { created: string; updated: string }>;
+
+const entries = manifest as Manifest;
 
 /**
- * First and last commit touching `relPath` (relative to the repo root), read
- * from git while building — the content files carry no date frontmatter.
- * An untracked file, a missing `git`, or a build outside a checkout all yield
- * nulls, so the site still builds.
+ * Dates for `slug` (the content filename without `.md`), read from the
+ * committed `src/data/dates.json` that `scripts/build-dates.ts` generates from
+ * git history. A page missing from it -- never committed, or committed without
+ * refreshing the manifest -- yields nulls, so the page simply shows no dates.
  */
-export function getGitDates(relPath: string): Dates {
-  const cached = cache.get(relPath);
-  if (cached) return cached;
-
-  const dates: Dates = { created: null, updated: null };
-  try {
-    const out = execFileSync('git', ['log', '--follow', '--format=%aI\t%cI', '--', relPath], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    const lines = out === '' ? [] : out.split('\n');
-    if (lines.length > 0) {
-      // `git log` is newest-first: author date of the oldest commit is when the
-      // file was written, committer date of the newest is when it last landed.
-      const [, oldestAuthor] = lines[lines.length - 1].split('\t');
-      const [newestAuthor, newestCommitter] = lines[0].split('\t');
-      dates.created = new Date(oldestAuthor);
-      dates.updated = new Date(newestCommitter || newestAuthor);
-    }
-  } catch {
-    // No git available (or not a repository) — leave the dates empty.
-  }
-
-  cache.set(relPath, dates);
-  return dates;
+export function getDates(slug: string): Dates {
+  const entry = entries[slug];
+  if (!entry) return { created: null, updated: null };
+  return { created: new Date(entry.created), updated: new Date(entry.updated) };
 }
 
 /** "25 december 2026" — the site is Dutch. */

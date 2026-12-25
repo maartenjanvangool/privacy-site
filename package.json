@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "dates": "deno run -A scripts/build-dates.ts",
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check"

@@ -112,16 +112,20 @@ mise install       # Deno pinned in mise.toml (or use your own Deno 2.x)
 deno install       # once — installs the npm dependencies from package.json
 deno task dev      # local preview on :4321
 ./release.sh       # or `deno task build`: static site into dist/
+deno task dates    # refresh src/data/dates.json from git history (also runs on build)
 deno task typecheck
 ```
 
 Frontmatter per page: `title`, optional `description`, optional `difficulty`
 (`makkelijk` | `beetje moeilijk` | `moeilijk`).
 
-Each page shows "Geschreven op …" / "Laatst bijgewerkt op …" above the title,
-taken from the git history of its Markdown file (`src/lib/dates.ts`). An
-untracked file shows no dates; override with optional `date:` and `updated:`
-frontmatter (`YYYY-MM-DD`).
+Each page shows "Geschreven op …" / "Laatst bijgewerkt op …" above the title.
+Those are git dates, captured into the committed `src/data/dates.json` by
+`scripts/build-dates.ts` (at the start of every `astro build`, or by hand with
+`deno task dates`) and read from that file by `src/lib/dates.ts` — the site
+never shells out to git. Commit the manifest together with the content it
+describes. An untracked file shows no dates; override with optional `date:` and
+`updated:` frontmatter (`YYYY-MM-DD`).
 
 ### Deploy (Deno Deploy)
 
@@ -133,6 +137,9 @@ configuration overrides the dashboard, so connect the repository and deploy.
 
 - `robots.txt` lives in `public/` so that `deno task build` alone produces it — the
   build command must not depend on `release.sh` doing extra work.
-- The page dates come from `git log` at build time. If the builder checks out a
-  shallow clone they fall back to the shallowest commit it can see, and they
-  disappear entirely when the builder has no `git`.
+- The page dates come from the committed `src/data/dates.json`, never from
+  `git log` on the builder: that builder has no usable history (no `git`, no
+  `.git`, or a depth-1 clone), which is why the deployed site showed no dates at
+  all. `scripts/build-dates.ts` runs at the start of the build, detects the
+  unusable history, and leaves the committed manifest alone — so the deploy
+  renders the dates captured on your machine.
