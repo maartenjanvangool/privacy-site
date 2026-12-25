@@ -11,7 +11,7 @@ export type MenuGroup = {
  * in menu order. Content lives in the Markdown files; this file only groups.
  */
 export const menuStructure: { title: string; slugs: string[] }[] = [
-  { title: 'Basis', slugs: ['uitgangspunten'] },
+  { title: 'Basis', slugs: ['uitgangspunten', 'andere-bronnen'] },
   {
     title: 'Apparaten',
     slugs: ['apparaten', 'domotica'],

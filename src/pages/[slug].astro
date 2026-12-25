@@ -17,13 +17,19 @@ const { topic } = Astro.props as { topic: Topic };
 const { Content } = await render(topic);
 const { prev, next } = await getNeighbors(topic.slug);
 
-// Only show "last updated" when it is a different day than when it was written.
+// Every article shows when it last changed; "Geschreven op" joins the line only
+// when it falls on another day, so a page edited the day it was written shows a
+// single date instead of the same date twice.
+const writtenAnotherDay =
+  topic.created !== null &&
+  topic.updated !== null &&
+  formatDate(topic.created) !== formatDate(topic.updated);
+
 const dates: { label: string; date: Date }[] = [];
-if (topic.created) dates.push({ label: 'Geschreven op', date: topic.created });
-if (
-  topic.updated &&
-  (!topic.created || topic.updated.getTime() > topic.created.getTime())
-) {
+if (topic.created && writtenAnotherDay) {
+  dates.push({ label: 'Geschreven op', date: topic.created });
+}
+if (topic.updated) {
   dates.push({ label: 'Laatst bijgewerkt op', date: topic.updated });
 }
 ---

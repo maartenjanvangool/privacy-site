@@ -11,7 +11,8 @@ export const site = {
     { name: 'GitHub', url: 'https://github.com/maartenjanvangool' },
     { name: 'GitLab', url: 'https://gitlab.com/maartenjanvangool' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/maarten-jan-van-gool/' },
-    { name: 'Broncode', url: 'https://codeberg.org/maartenjanvangool/privacy' },
+    { name: 'Devblog', url: 'https://maartenjan.dev' },
+    { name: 'Broncode', url: 'https://github.com/maartenjanvangool/privacy-site' },
   ],
   // Header navigation; the topic menu itself lives in src/lib/menu.ts.
   nav: [{ name: 'Start', url: '/' }],
