@@ -1,7 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-yarn build
-
-echo "User-agent: *
-Disallow:" > out/robots.txt
+# Same command Deno Deploy runs (deno.json -> deploy.build). robots.txt ships from
+# public/ so the build is self-contained.
+deno task build

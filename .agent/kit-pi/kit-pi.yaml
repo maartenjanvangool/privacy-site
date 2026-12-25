@@ -1,0 +1,111 @@
+# syntax=docker/sandbox-kit:3
+# managed by bootstrap-agent.sh -- the copy that lands in your project folder is
+# rewritten on every run. Edit the template under pi-bootstrap/ and re-run.
+#
+# The pi toolchain mixin, kits v3. It composes onto the v3 pi workload that the
+# bootstrap renders to .agent/pi-workload/ -- sbx refuses a sandbox that mixes v2
+# and v3 kits, so this file and that workload move together.
+#
+# The workload image ships pi pre-baked, so there is no apt step, no `n lts` and
+# no `npm install -g pi` here -- they only cost create time and diverge the image
+# from the pipeline's nightly build. (The old tracked .agent/kit-pi/spec.yaml
+# still carries all of that; it is from before the pre-baked image and is
+# replaced wholesale by this file, not translated line by line.)
+#
+# Deliberately contains NO LAN hostnames and NO certificate: everything
+# operator-specific lives in kit-local.
+#
+# v2 -> v3 mapping, per docker/sandbox-kit-spec skills/migrate-kit-to-v3:
+#   name: pi-toolchain      -> dropped; v3 identity is the consumption reference
+#   permissions.network     -> capability network-policy@1, now phase-scoped
+#   setup.install           -> capability lifecycle@1 config.install
+# No `provides:` on purpose: this mixin installs an npm package, not a tool
+# another kit can constrain, and a provide must carry a version at publish.
+schemaVersion: "3"
+kind: mixin
+displayName: pi toolchain
+description: >-
+  pi-local-models (the local OpenAI-compatible model provider for pi), plus the
+  egress its install and the agent's own package fetches need.
+
+capabilities:
+  # v2 had ONE flat allow list. v3 is phase-scoped and an absent phase grants
+  # nothing, so the list is split by who reaches the host: install is open only
+  # while install hooks run, runtime is what the agent gets.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          # Reached by the install hook below: `pi install npm:...` resolves and
+          # downloads from the npm registry while install hooks run.
+          - registry.npmjs.org
+      runtime:
+        allow:
+          # Reached by the agent too: pi fetches the packages named in its
+          # settings on startup, and `pi install npm:...` / `pi update` run
+          # mid-session. Reached by both phases, so listed in both.
+          - registry.npmjs.org
+          # pi's own docs/gallery host (harmless, kept from the repo's v2 copy).
+          - pi.dev
+          # Not used by this kit (nothing here runs apt). Kept so the agent can
+          # still `apt install` a missing tool itself -- see pi-config/AGENTS.md,
+          # "sudo". Portless on purpose: a portless pattern matches any port, so
+          # a mirror that answers over HTTPS keeps working.
+          - archive.ubuntu.com
+          - security.ubuntu.com
+          # Model weights, if a project fetches them in-sandbox (see the athens
+          # AGENTS.md allowlist). The v2 repo copy carried this by hand.
+          - huggingface.co
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # Pi packages must be installed as the SANDBOX USER, not root: they land
+        # in /home/agent/.pi/agent/npm. v2 did that with `runuser -u agent`
+        # because a v2 hook ran as root; v3 has a per-hook `user:`, so the hook
+        # body is the plain command now. The absolute path to pi is kept for the
+        # reason v2 gave: a hook's environment is its declared `env:` plus the
+        # platform baseline only, and that PATH is not the agent's login PATH.
+        #
+        # `env:` is new and load-bearing. v3 hook environments are
+        # deny-by-default, and this hook shells out to npm, which reads the proxy
+        # variables -- undeclared, npm would try to reach the registry directly
+        # and the install would fail on a proxied runtime.
+        #
+        # Ordering note: the pi workload's own install hook is what points npm
+        # at the sandbox proxy. v3 runs one composition's hooks in dependency
+        # order (provider before requirer), so if this ever runs first and fails,
+        # the lever is `requires: ["pi"]` -- the v3 pi workload provides
+        # pi@<version>. Left out for now so this mixin still composes onto a
+        # workload that provides nothing.
+        - command: /usr/local/share/npm-global/bin/pi install npm:pi-local-models
+          user: "1000"
+          env: [HTTP_PROXY, HTTPS_PROXY]
+          description: pi-local-models (local OpenAI-compatible model provider for pi)
+
+      # pi reads `packages` from its own settings file and installs anything
+      # missing at startup (docs/packages.md; the fetch is local-only once the
+      # copy is present -- package-manager.js only re-installs when the installed
+      # version falls outside the declared range). So the install hook above is
+      # belt-and-braces: loud failure at create, and self-healing afterwards.
+      #
+      # defaultProvider/defaultModel live here for the same reason. They used to
+      # be hand-picked in /settings inside one sandbox, which `./pi upgrade`
+      # (sbx rm) silently threw away -- the next sandbox came up with no local
+      # model selected. `overwrite: false` is what makes this safe: the file is
+      # written on a FRESH sandbox only, and pi owns it from then on (it writes
+      # theme, lastChangelogVersion and friends into the same file).
+      #
+      # The directory exists before this runs: lifecycle files land after the
+      # install hooks, and the hook above makes pi create ~/.pi/agent.
+      files:
+        - path: /home/agent/.pi/agent/settings.json
+          content: |
+            {
+              "packages": ["npm:pi-local-models"],
+              "defaultProvider": "local-model",
+              "defaultModel": "llama-developer"
+            }
+          mode: "0644"
+          overwrite: false
+          description: pi settings -- the package, and the LAN model as the default

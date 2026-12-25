@@ -68,6 +68,6 @@ fi
 # What the delegate needs about THIS project: where its kits live, and which
 # sandbox it owns. Both stay overridable from the environment.
 export PI_PROJECT_DIR="${PI_PROJECT_DIR:-$HERE}"
-export SBX_NAME="${SBX_NAME:-${ATHENS_SANDBOX_NAME:-shell-privacy}}"
+export SBX_NAME="${SBX_NAME:-${ATHENS_SANDBOX_NAME:-shell-privacy-site}}"
 
 exec "$IMPL" "$@"

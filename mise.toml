@@ -1,27 +1,26 @@
 # Tools for building this site, for https://mise.jdx.dev
 #
 #   mise install       # install what is pinned below
-#   mise run install   # yarn install (first time, and after dependency changes)
+#   mise run install   # deno install (first time, and after dependency changes)
 #   mise run dev       # local preview on :4321
 #   mise run check     # astro check (typecheck)
-#   mise run build     # static build into out/ + robots.txt
+#   mise run build     # static build into dist/
 #
 # Or drop into a shell with exactly these versions: `mise shell` / `mise exec -- zsh`.
 
 [tools]
-# Astro 5 needs Node 18.17+; 22 is the current LTS line.
-node = "22"
-# Yarn v1 (classic) — matches "packageManager" in package.json.
-yarn = "1.22.22"
+# Deno runs Astro through its npm compatibility layer; it is also the runtime and
+# build toolchain Deno Deploy uses, so the local build matches the deployed one.
+deno = "2"
 
 [tasks.install]
-run = "yarn install"
+run = "deno install"
 
 [tasks.dev]
-run = "yarn dev"
+run = "deno task dev"
 
 [tasks.check]
-run = "yarn typecheck"
+run = "deno task typecheck"
 
 [tasks.build]
 run = "./release.sh"

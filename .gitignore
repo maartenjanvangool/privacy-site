@@ -1,2 +1,15 @@
 node_modules/
+dist/
 out/
+
+
+# >>> bootstrap-agent: local agent kits >>>
+.agent/kit-local/
+.agent/pi-workload/
+.pi/agent/local-models.json
+.pi/settings.json
+.agent/bootstrap.local
+.agent/mounts.local
+/sync-to-sandbox.sh
+/pi
+# <<< bootstrap-agent: local agent kits <<<

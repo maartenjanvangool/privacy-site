@@ -108,11 +108,11 @@ in `content/pages/`, menu groups in `src/lib/menu.ts`, all colors/fonts in
 `src/styles/global.css`.
 
 ```bash
-mise install     # Node + Yarn pinned in mise.toml (or use your own Node 18.17+)
-yarn install     # once
-yarn dev         # local preview on :4321
-./release.sh     # build into out/ + robots.txt
-yarn typecheck   # astro check
+mise install       # Deno pinned in mise.toml (or use your own Deno 2.x)
+deno install       # once — installs the npm dependencies from package.json
+deno task dev      # local preview on :4321
+./release.sh       # or `deno task build`: static site into dist/
+deno task typecheck
 ```
 
 Frontmatter per page: `title`, optional `description`, optional `difficulty`
@@ -122,3 +122,17 @@ Each page shows "Geschreven op …" / "Laatst bijgewerkt op …" above the title
 taken from the git history of its Markdown file (`src/lib/dates.ts`). An
 untracked file shows no dates; override with optional `date:` and `updated:`
 frontmatter (`YYYY-MM-DD`).
+
+### Deploy (Deno Deploy)
+
+The build is configured from source, in the `deploy` block of `deno.json`: install
+`deno install`, build `deno task build`, framework preset `astro`. That preset
+serves the static `dist/` output, so the site needs no server entrypoint and no
+`@deno/astro-adapter` (that adapter is only for `output: 'server'`). Source
+configuration overrides the dashboard, so connect the repository and deploy.
+
+- `robots.txt` lives in `public/` so that `deno task build` alone produces it — the
+  build command must not depend on `release.sh` doing extra work.
+- The page dates come from `git log` at build time. If the builder checks out a
+  shallow clone they fall back to the shallowest commit it can see, and they
+  disappear entirely when the builder has no `git`.
