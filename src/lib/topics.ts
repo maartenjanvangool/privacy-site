@@ -18,7 +18,6 @@ export async function getTopics(): Promise<Topic[]> {
     .map((entry) => {
       // Date frontmatter wins; otherwise fall back to the git history of the file.
       const git = getGitDates(entry.filePath ?? '');
-      console.debug('[dbg]', JSON.stringify({ id: entry.id, filePath: entry.filePath, git }));
       const created = entry.data.date ?? git.created;
       return {
         ...entry,

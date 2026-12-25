@@ -15,7 +15,7 @@ const pages = defineCollection({
     title: z.string(),
     description: z.string().optional(),
     difficulty: z
-      .enum(['makkelijk', 'beetje moeilijk', 'veel werk', 'heel moeilijk'])
+      .enum(['makkelijk', 'beetje moeilijk', 'moeilijk'])
       .optional(),
     // Optional overrides for the dates taken from git history (YYYY-MM-DD).
     date: z.coerce.date().optional(),

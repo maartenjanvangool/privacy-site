@@ -18,7 +18,7 @@ export const menuStructure: { title: string; slugs: string[] }[] = [
   },
   {
     title: 'Dagelijks gebruik',
-    slugs: ['browsen', 'apps-telefoon-tablet', 'ai-tools'],
+    slugs: ['browsen', 'nieuws-lezen', 'apps-telefoon-tablet', 'ai-tools', 'office'],
   },
   {
     title: 'Wachtwoorden & backups',
@@ -26,7 +26,7 @@ export const menuStructure: { title: string; slugs: string[] }[] = [
   },
   {
     title: 'De grotere stappen',
-    slugs: ['nieuw-e-mailadres', 'linux', 'googlevrij-android'],
+    slugs: ['nieuw-e-mailadres', 'linux', 'googlevrij-android', 'home-server'],
   },
 ];
 

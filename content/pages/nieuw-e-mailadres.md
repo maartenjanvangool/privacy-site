@@ -1,6 +1,6 @@
 ---
 title: Verander van e-mailaccount
-difficulty: veel werk
+difficulty: moeilijk
 description: End-to-end versleutelde e-mail bij een privacyvriendelijke provider; je e-mailadres verandert wel.
 ---
 
