@@ -17,3 +17,4 @@ Alles hieronder draait bij mij op een server thuis: dan zijn je agenda, je muzie
 - [Navidrome](https://www.navidrome.org/) — streaming van je eigen muziekcollectie, met een Subsonic-API waar veel muziekclients op aansluiten.
 - [Pi-hole](https://pi-hole.net/) — blokkeert reclame en volgers voor je hele thuisnetwerk door ze op DNS-niveau weg te filteren.
 - [Caddy](https://caddyserver.com/) — webserver en reverse proxy die zelf TLS-certificaten regelt, zodat al die diensten gewoon op https draaien.
+- [Home Assistant](https://www.home-assistant.io/) - domotica maar dan zonder cloud. 
